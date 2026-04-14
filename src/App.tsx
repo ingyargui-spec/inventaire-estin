@@ -39,7 +39,7 @@ import { Asset, BlocType, InventorySheet } from './types';
 import { QRCodeSVG } from 'qrcode.react';
 import { generateInventoryPDF, generateLabelsPDF } from './lib/pdfUtils';
 import { extractInventoryData } from './services/geminiService';
-import { auth, db, login, logout } from './firebase';
+import { auth, db, logout, signInWithEmailAndPassword } from './firebase';
 import { 
   collection, 
   onSnapshot, 
@@ -50,7 +50,8 @@ import {
   serverTimestamp,
   Timestamp
 } from 'firebase/firestore';
-import { onAuthStateChanged, User } from 'firebase/auth';
+import { User } from 'firebase/auth';
+import { onAuthStateChanged } from './firebase';
 
 const BLOCS: BlocType[] = ['Administratif', 'Pédagogique', 'Digital Hub'];
 const FLOORS = ['RDC', '1er Étage', '2ème Étage'];
@@ -67,6 +68,9 @@ enum OperationType {
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [isAuthReady, setIsAuthReady] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [activeBloc, setActiveBloc] = useState<BlocType>('Administratif');
   const [activeFloor, setActiveFloor] = useState('RDC');
   const [activeRoom, setActiveRoom] = useState('Salle N° 06');
@@ -85,6 +89,23 @@ export default function App() {
     observation: 'Conforme à la décharge'
   });
 
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !password) {
+      toast.error('Veuillez remplir tous les champs');
+      return;
+    }
+    setIsLoggingIn(true);
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      toast.success('Connexion réussie');
+    } catch (error: any) {
+      console.error(error);
+      toast.error('Erreur de connexion: ' + error.message);
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
   const handleFirestoreError = (error: any, operation: OperationType, path: string) => {
     const errInfo = {
       error: error.message,
@@ -295,9 +316,36 @@ export default function App() {
                   <p className="text-slate-600">Génération automatique d'étiquettes QR</p>
                 </div>
               </div>
-              <Button onClick={login} className="w-full bg-blue-600 hover:bg-blue-700 h-12 text-base font-bold shadow-lg shadow-blue-200">
-                Se connecter avec Google
-              </Button>
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email professionnel</Label>
+                  <Input 
+                    id="email" 
+                    type="email" 
+                    placeholder="nom@estin.dz" 
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="password">Mot de passe</Label>
+                  <Input 
+                    id="password" 
+                    type="password" 
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                </div>
+                <Button 
+                  type="submit" 
+                  disabled={isLoggingIn}
+                  className="w-full bg-blue-600 hover:bg-blue-700 h-12 text-base font-bold shadow-lg shadow-blue-200"
+                >
+                  {isLoggingIn ? 'Connexion...' : 'Se connecter'}
+                </Button>
+              </form>
             </CardContent>
           </Card>
         </div>
