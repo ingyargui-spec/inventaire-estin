@@ -236,6 +236,10 @@ export default function App() {
     toast.success('PDF généré avec succès');
   };
 
+  const handlePrint = () => {
+    window.print();
+  };
+
   const filteredAssets = assets.filter(asset => 
     asset.bloc === activeBloc && 
     asset.floor === activeFloor && 
@@ -408,11 +412,9 @@ export default function App() {
               />
             </div>
             <Dialog open={isScannerOpen} onOpenChange={setIsScannerOpen}>
-              <DialogTrigger asChild>
-                <Button className="bg-blue-600 hover:bg-blue-700 text-white gap-2 shadow-sm">
-                  <Camera size={18} />
-                  Scanner
-                </Button>
+              <DialogTrigger render={<Button className="bg-blue-600 hover:bg-blue-700 text-white gap-2 shadow-sm" />}>
+                <Camera size={18} />
+                Scanner
               </DialogTrigger>
               <DialogContent className="sm:max-w-md">
                 <DialogHeader>
@@ -440,8 +442,8 @@ export default function App() {
                         id="scanner-upload" 
                         onChange={handleFileUpload}
                       />
-                      <Button asChild variant="outline" className="mt-2">
-                        <label htmlFor="scanner-upload" className="cursor-pointer">Choisir un fichier</label>
+                      <Button variant="outline" className="mt-2" render={<label htmlFor="scanner-upload" className="cursor-pointer" />}>
+                        Choisir un fichier
                       </Button>
                     </>
                   )}
@@ -576,16 +578,14 @@ export default function App() {
                     <QrCode size={16} />
                     Étiquettes
                   </Button>
-                  <Button variant="outline" size="sm" className="rounded-lg gap-2" onClick={handleExportPDF}>
+                  <Button variant="outline" size="sm" className="rounded-lg gap-2" onClick={handlePrint}>
                     <Printer size={16} />
                     Imprimer Fiche
                   </Button>
                   <Dialog open={isAssetFormOpen} onOpenChange={setIsAssetFormOpen}>
-                    <DialogTrigger asChild>
-                      <Button size="sm" className="bg-slate-900 hover:bg-slate-800 text-white rounded-lg gap-2">
-                        <Plus size={16} />
-                        Nouvel Article
-                      </Button>
+                    <DialogTrigger render={<Button size="sm" className="bg-slate-900 hover:bg-slate-800 text-white rounded-lg gap-2" />}>
+                      <Plus size={16} />
+                      Nouvel Article
                     </DialogTrigger>
                     <DialogContent className="sm:max-w-md">
                       <DialogHeader>
@@ -652,9 +652,9 @@ export default function App() {
                 </div>
               </div>
 
-              <TabsContent value={activeFloor} className="mt-0">
-                <Card className="border-none shadow-sm bg-white overflow-hidden">
-                  <CardHeader className="border-b border-slate-100 bg-slate-50/50 px-6 py-8">
+              <TabsContent value={activeFloor} className="mt-0 print:block">
+                <Card className="border-none shadow-sm bg-white overflow-hidden print:shadow-none print:border print:border-slate-200">
+                  <CardHeader className="border-b border-slate-100 bg-slate-50/50 px-6 py-8 print:bg-white">
                     <div className="flex flex-col items-center text-center mb-6 space-y-1">
                       <p className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">République Algérienne Démocratique et Populaire</p>
                       <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Ministère de l'Enseignement Supérieur et de la Recherche Scientifique</p>
@@ -673,7 +673,7 @@ export default function App() {
                         </CardDescription>
                       </div>
                       <Select value={activeRoom} onValueChange={setActiveRoom}>
-                        <SelectTrigger className="w-48 bg-white">
+                        <SelectTrigger className="w-48 bg-white print:hidden">
                           <SelectValue placeholder="Choisir une salle" />
                         </SelectTrigger>
                         <SelectContent>
@@ -684,56 +684,54 @@ export default function App() {
                       </Select>
                     </div>
                   </CardHeader>
-                  <Table>
+                  <Table className="print:border-collapse print:w-full">
                     <TableHeader>
-                      <TableRow className="hover:bg-transparent border-slate-100">
-                        <TableHead className="w-12 text-center font-bold text-slate-400">N°</TableHead>
-                        <TableHead className="font-bold text-slate-900">Désignation</TableHead>
-                        <TableHead className="font-bold text-slate-900">N° d'inventaire</TableHead>
-                        <TableHead className="text-center font-bold text-slate-900">Quantité</TableHead>
-                        <TableHead className="font-bold text-slate-900">État</TableHead>
-                        <TableHead className="font-bold text-slate-900">Observation</TableHead>
-                        <TableHead className="w-12"></TableHead>
+                      <TableRow className="hover:bg-transparent border-slate-100 print:border-slate-300">
+                        <TableHead className="w-12 text-center font-bold text-slate-400 print:text-black print:border print:border-slate-300">N°</TableHead>
+                        <TableHead className="font-bold text-slate-900 print:text-black print:border print:border-slate-300">Désignation</TableHead>
+                        <TableHead className="font-bold text-slate-900 print:text-black print:border print:border-slate-300">N° d'inventaire</TableHead>
+                        <TableHead className="text-center font-bold text-slate-900 print:text-black print:border print:border-slate-300">Quantité</TableHead>
+                        <TableHead className="font-bold text-slate-900 print:text-black print:border print:border-slate-300">État</TableHead>
+                        <TableHead className="font-bold text-slate-900 print:text-black print:border print:border-slate-300">Observation</TableHead>
+                        <TableHead className="w-12 print:hidden"></TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {filteredAssets.length > 0 ? (
                         filteredAssets.map((asset, index) => (
-                          <TableRow key={asset.id} className="border-slate-50 hover:bg-slate-50/50 transition-colors group">
-                            <TableCell className="text-center font-mono text-xs text-slate-400">
+                          <TableRow key={asset.id} className="border-slate-50 hover:bg-slate-50/50 transition-colors group print:border-slate-300">
+                            <TableCell className="text-center font-mono text-xs text-slate-400 print:text-black print:border print:border-slate-300">
                               {(index + 1).toString().padStart(2, '0')}
                             </TableCell>
-                            <TableCell className="font-medium">{asset.designation}</TableCell>
-                            <TableCell>
-                              <code className="bg-slate-100 px-2 py-1 rounded text-xs font-mono text-slate-600">
+                            <TableCell className="font-medium print:text-black print:border print:border-slate-300">{asset.designation}</TableCell>
+                            <TableCell className="print:border print:border-slate-300">
+                              <code className="bg-slate-100 px-2 py-1 rounded text-xs font-mono text-slate-600 print:bg-transparent print:p-0">
                                 {asset.inventoryNumber}
                               </code>
                             </TableCell>
-                            <TableCell className="text-center font-bold">
+                            <TableCell className="text-center font-bold print:text-black print:border print:border-slate-300">
                               {asset.quantity.toString().padStart(2, '0')}
                             </TableCell>
-                            <TableCell>
+                            <TableCell className="print:border print:border-slate-300">
                               {asset.status === 'Conforme' ? (
-                                <Badge className="bg-green-50 text-green-600 border-none hover:bg-green-100 gap-1.5 py-1">
+                                <Badge className="bg-green-50 text-green-600 border-none hover:bg-green-100 gap-1.5 py-1 print:bg-white print:text-black print:border print:border-slate-200">
                                   <CheckCircle2 size={12} />
                                   Conforme
                                 </Badge>
                               ) : (
-                                <Badge className="bg-red-50 text-red-600 border-none hover:bg-red-100 gap-1.5 py-1">
+                                <Badge className="bg-red-50 text-red-600 border-none hover:bg-red-100 gap-1.5 py-1 print:bg-white print:text-black print:border print:border-slate-200">
                                   <AlertCircle size={12} />
                                   Non-conforme
                                 </Badge>
                               )}
                             </TableCell>
-                            <TableCell className="text-sm text-slate-500 italic">
+                            <TableCell className="text-sm text-slate-500 italic print:text-black print:border print:border-slate-300">
                               {asset.observation}
                             </TableCell>
-                            <TableCell>
+                            <TableCell className="print:hidden">
                               <Dialog>
-                                <DialogTrigger asChild>
-                                  <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <QrCode size={16} className="text-slate-400 hover:text-blue-600" />
-                                  </Button>
+                                <DialogTrigger render={<Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100 transition-opacity" />}>
+                                  <QrCode size={16} className="text-slate-400 hover:text-blue-600" />
                                 </DialogTrigger>
                                 <DialogContent className="sm:max-w-xs">
                                   <DialogHeader>
