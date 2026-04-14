@@ -269,89 +269,11 @@ export default function App() {
      asset.inventoryNumber.includes(searchTerm))
   );
 
-  if (!isAuthReady) {
-    return (
-      <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
-          <p className="text-slate-500 font-medium animate-pulse">Chargement du système...</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-[#F8F9FA] flex text-slate-900 font-sans">
       <Toaster position="top-right" />
       
-      {!user ? (
-        <div className="flex-1 flex items-center justify-center p-6">
-          <Card className="max-w-md w-full border-none shadow-2xl bg-white overflow-hidden">
-            <div className="h-2 bg-blue-600" />
-            <CardHeader className="text-center pt-10 pb-6">
-              <div className="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 mx-auto mb-6">
-                <Building2 size={32} />
-              </div>
-              <CardTitle className="text-2xl font-bold tracking-tight">ESTIN Patrimoine</CardTitle>
-              <CardDescription>Système de Gestion de Patrimoine de l'ESTIN</CardDescription>
-            </CardHeader>
-            <CardContent className="px-10 pb-10 space-y-6">
-              <div className="space-y-4">
-                <div className="flex items-start gap-3 text-sm">
-                  <div className="w-5 h-5 rounded-full bg-green-50 flex items-center justify-center text-green-600 mt-0.5">
-                    <CheckCircle2 size={14} />
-                  </div>
-                  <p className="text-slate-600">Numérisation intelligente par IA</p>
-                </div>
-                <div className="flex items-start gap-3 text-sm">
-                  <div className="w-5 h-5 rounded-full bg-green-50 flex items-center justify-center text-green-600 mt-0.5">
-                    <CheckCircle2 size={14} />
-                  </div>
-                  <p className="text-slate-600">Suivi en temps réel du mobilier</p>
-                </div>
-                <div className="flex items-start gap-3 text-sm">
-                  <div className="w-5 h-5 rounded-full bg-green-50 flex items-center justify-center text-green-600 mt-0.5">
-                    <CheckCircle2 size={14} />
-                  </div>
-                  <p className="text-slate-600">Génération automatique d'étiquettes QR</p>
-                </div>
-              </div>
-              <form onSubmit={handleLogin} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email professionnel</Label>
-                  <Input 
-                    id="email" 
-                    type="email" 
-                    placeholder="nom@estin.dz" 
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="password">Mot de passe</Label>
-                  <Input 
-                    id="password" 
-                    type="password" 
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
-                </div>
-                <Button 
-                  type="submit" 
-                  disabled={isLoggingIn}
-                  className="w-full bg-blue-600 hover:bg-blue-700 h-12 text-base font-bold shadow-lg shadow-blue-200"
-                >
-                  {isLoggingIn ? 'Connexion...' : 'Se connecter'}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-        </div>
-      ) : (
-        <>
-          {/* Sidebar */}
+      {/* Sidebar */}
       <AnimatePresence mode="wait">
         {isSidebarOpen && (
           <motion.aside 
@@ -416,12 +338,12 @@ export default function App() {
                 </div>
                 <div className="flex-1 overflow-hidden">
                   <div className="flex items-center gap-1.5">
-                    <p className="text-xs font-bold truncate">{user.displayName || 'Utilisateur'}</p>
-                    {user.email === 'ing_yargui@estin.dz' && (
+                    <p className="text-xs font-bold truncate">{user?.displayName || 'Utilisateur'}</p>
+                    {user?.email === 'ing_yargui@estin.dz' && (
                       <Badge className="bg-blue-600 text-[8px] h-3 px-1 uppercase text-white border-none">Admin</Badge>
                     )}
                   </div>
-                  <p className="text-[10px] text-slate-500 truncate">{user.email}</p>
+                  <p className="text-[10px] text-slate-500 truncate">{user?.email || 'Non connecté'}</p>
                 </div>
                 <button onClick={logout} className="text-slate-400 hover:text-red-500 transition-colors">
                   <LogOut size={16} />
@@ -831,11 +753,9 @@ export default function App() {
             </Tabs>
           </>
         )}
-      </div>
-    </ScrollArea>
-  </main>
-</>
-)}
-</div>
-);
+          </div>
+        </ScrollArea>
+      </main>
+    </div>
+  );
 }
