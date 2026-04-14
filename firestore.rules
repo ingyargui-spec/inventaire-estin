@@ -1,0 +1,102 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: assets
+// Document ID: auto-generated
+// Fields:
+//   - designation: string (required)
+//   - inventoryNumber: string (required) - Format: XXXXXX/EUB/M05/2014
+//   - quantity: number (required)
+//   - status: string (required) - 'Conforme' or 'Non-conforme'
+//   - observation: string (optional)
+//   - bloc: string (required)
+//   - floor: string (required)
+//   - room: string (required)
+//   - createdAt: string (required) - ISO 8601
+//   - updatedAt: string (required) - ISO 8601
+//
+// Collection: inventorySheets
+// Document ID: auto-generated
+// Fields:
+//   - academicYear: string (required)
+//   - bloc: string (required)
+//   - floor: string (required)
+//   - room: string (required)
+//   - date: string (required) - ISO 8601
+//   - assets: list (required) - Array of Asset objects
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (request.auth.token.email == "ing_yargui@estin.dz" && isEmailVerified());
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    function isValidAsset(data) {
+      return data.keys().hasAll(['designation', 'inventoryNumber', 'quantity', 'status', 'bloc', 'floor', 'room', 'createdAt', 'updatedAt']) &&
+             data.designation is string && data.designation.size() < 200 &&
+             data.inventoryNumber is string && data.inventoryNumber.size() < 50 &&
+             data.quantity is number && data.quantity >= 0 &&
+             data.status in ['Conforme', 'Non-conforme'] &&
+             data.bloc is string &&
+             data.floor is string &&
+             data.room is string &&
+             isValidDateString(data.createdAt) &&
+             isValidDateString(data.updatedAt);
+    }
+
+    function isValidSheet(data) {
+      return data.keys().hasAll(['academicYear', 'bloc', 'floor', 'room', 'date', 'assets']) &&
+             data.academicYear is string &&
+             data.bloc is string &&
+             data.floor is string &&
+             data.room is string &&
+             isValidDateString(data.date) &&
+             data.assets is list;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /assets/{assetId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidAsset(request.resource.data);
+      allow update: if isAuthenticated() && isValidAsset(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /inventorySheets/{sheetId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidSheet(request.resource.data);
+      allow update: if isAuthenticated() && isValidSheet(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}

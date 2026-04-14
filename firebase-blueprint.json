@@ -1,0 +1,46 @@
+{
+  "entities": {
+    "Asset": {
+      "title": "Asset",
+      "description": "Un article du patrimoine de l'ESTIN",
+      "type": "object",
+      "properties": {
+        "designation": { "type": "string" },
+        "inventoryNumber": { "type": "string" },
+        "quantity": { "type": "number" },
+        "status": { "type": "string", "enum": ["Conforme", "Non-conforme"] },
+        "observation": { "type": "string" },
+        "bloc": { "type": "string" },
+        "floor": { "type": "string" },
+        "room": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["designation", "inventoryNumber", "quantity", "status", "bloc", "floor", "room"]
+    },
+    "InventorySheet": {
+      "title": "InventorySheet",
+      "description": "Une fiche d'inventaire indexée",
+      "type": "object",
+      "properties": {
+        "academicYear": { "type": "string" },
+        "bloc": { "type": "string" },
+        "floor": { "type": "string" },
+        "room": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "assets": { "type": "array", "items": { "$ref": "Asset" } }
+      },
+      "required": ["academicYear", "bloc", "floor", "room", "date"]
+    }
+  },
+  "firestore": {
+    "/assets/{assetId}": {
+      "schema": "Asset",
+      "description": "Collection globale des articles"
+    },
+    "/inventorySheets/{sheetId}": {
+      "schema": "InventorySheet",
+      "description": "Collection des fiches d'inventaire indexées"
+    }
+  }
+}

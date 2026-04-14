@@ -1,0 +1,11 @@
+{
+  "name": "ESTIN Patrimoine",
+  "description": "Système de Gestion de Patrimoine de l'ESTIN pour la numérisation, le suivi et l'inventaire du mobilier et du matériel informatique.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "vision",
+    "inventory-management"
+  ]
+}
